@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /placements:
+    get:
+      operationId: listPlacements
+      responses:
+        "200":
+          description: Placements
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Placement" } }
+    post:
+      operationId: createPlacement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlacementInput" }
+      responses:
+        "201":
+          description: Published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Placement" }
+  /applications:
+    get:
+      operationId: listApplications
+      responses:
+        "200":
+          description: Demo graduate applications
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Application" } }
+    post:
+      operationId: createApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "201":
+          description: Submitted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+  /cohort:
+    get:
+      operationId: listCohort
+      responses:
+        "200":
+          description: Active demo cohort
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CohortMember" } }
+  /cohort/{id}/decision:
+    patch:
+      operationId: updateCohortDecision
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DecisionInput" }
+      responses:
+        "200":
+          description: Recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CohortMember" }
+  /impact:
+    get:
+      operationId: getImpact
+      responses:
+        "200":
+          description: Targets, supplied baselines and illustrative evaluation data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Impact" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    PlacementInput:
+      type: object
+      required: [role, company, location, track, duration, salary, mentor, project, commitment]
+      properties:
+        role: { type: string, minLength: 3, maxLength: 150 }
+        company: { type: string, minLength: 2, maxLength: 150 }
+        location: { type: string, minLength: 2, maxLength: 100 }
+        track: { type: string, enum: [Customer Research, Technical Content, Software & Data] }
+        duration: { type: integer, minimum: 8, maximum: 12 }
+        salary: { type: integer, minimum: 45000, maximum: 200000 }
+        mentor: { type: string, minLength: 5, maxLength: 200 }
+        project: { type: string, minLength: 20, maxLength: 2000 }
+        commitment: { type: boolean }
+        funding: { type: string, maxLength: 200 }
+    Placement:
+      allOf:
+        - { $ref: "#/components/schemas/PlacementInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    ApplicationInput:
+      type: object
+      required: [placementId, portfolio]
+      properties:
+        placementId: { type: integer }
+        portfolio: { type: string, format: uri, maxLength: 500 }
+    Application:
+      type: object
+      required: [id, placementId, portfolio, name, status]
+      properties:
+        id: { type: integer }
+        placementId: { type: integer }
+        portfolio: { type: string }
+        name: { type: string }
+        status: { type: string }
+    DecisionInput:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [Extend Full-Time Offer, Complete with Portfolio Reference] }
+    CohortMember:
+      type: object
+      required: [id, name, role, company, mentor, month, checkIn, progress, decision]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        role: { type: string }
+        company: { type: string }
+        mentor: { type: string }
+        month: { type: integer }
+        checkIn: { type: string, enum: [Green, Amber] }
+        progress: { type: integer }
+        decision: { type: string }
+    BaselineMetric:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string }
+        value: { type: number }
+    EvaluationMetric:
+      type: object
+      required: [name, participants, control]
+      properties:
+        name: { type: string }
+        participants: { type: number }
+        control: { type: number }
+    Impact:
+      type: object
+      required: [conversionTarget, retentionBenchmark, activePlacements, submittedApplications, baseline, evaluation]
+      properties:
+        conversionTarget: { type: number }
+        retentionBenchmark: { type: number }
+        activePlacements: { type: integer }
+        submittedApplications: { type: integer }
+        baseline: { type: array, items: { $ref: "#/components/schemas/BaselineMetric" } }
+        evaluation: { type: array, items: { $ref: "#/components/schemas/EvaluationMetric" } }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
