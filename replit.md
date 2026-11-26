@@ -38,11 +38,11 @@ A shared live-demo platform connecting non-co-op Canadian STEM graduates with pa
 
 ## Product
 
-Graduates filter placements and apply with a portfolio URL. Employers publish placements with three mandatory guardrails, estimate co-funding, and record conversion decisions. Program teams compare supplied retention baselines and illustrative pilot evaluation outcomes.
+Students and older business users are both target audiences. Graduates filter placements and apply with a portfolio URL. Employers publish placements with three mandatory guardrails, estimate co-funding, and record conversion decisions. Program teams compare supplied retention baselines and illustrative pilot evaluation outcomes.
 
 ## User preferences
 
-The requested visual style is trustworthy Canadian civic-tech and startup: deep navy, slate, white cards, subtle red and emerald status badges.
+The visual direction is minimal and Apple-inspired: familiar system typography, clear language, generous space, high-contrast text, restrained blue accents, and readable controls for both student and older business audiences.
 
 ## Gotchas
 

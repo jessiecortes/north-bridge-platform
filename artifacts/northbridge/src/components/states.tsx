@@ -36,5 +36,5 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{children}</p>;
+  return <p className="text-sm font-medium text-muted-foreground">{children}</p>;
 }

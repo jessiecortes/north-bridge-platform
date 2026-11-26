@@ -153,8 +153,8 @@ function Estimator() {
   const pct = subsidy / prorated;
 
   return (
-    <aside className="rounded-xl bg-primary text-primary-foreground p-5 sm:p-7 lg:sticky lg:top-24 navy-grid" data-testid="widget-estimator">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary-foreground/60 flex items-center gap-1.5"><Calculator className="h-3.5 w-3.5" /> NRC IRAP YEP Co-Funding Estimator</p>
+    <aside className="rounded-xl border bg-card text-card-foreground p-5 sm:p-7 lg:sticky lg:top-24" data-testid="widget-estimator">
+      <p className="text-sm font-semibold flex items-center gap-2"><Calculator className="h-4 w-4 text-primary" /> NRC IRAP YEP co-funding estimate</p>
       <div className="mt-6 space-y-6">
         <div>
           <div className="flex justify-between text-sm"><span>Annual salary</span><span className="font-mono font-semibold" data-testid="text-est-salary">{cad(salary)}</span></div>
@@ -165,9 +165,9 @@ function Estimator() {
           <Slider className="mt-3" min={8} max={12} step={1} value={[months]} onValueChange={(v) => setMonths(v[0])} data-testid="slider-months" />
         </div>
       </div>
-      <div className="mt-7 grid grid-cols-2 gap-px rounded-lg overflow-hidden bg-primary-foreground/15">
-        <div className="bg-primary p-4"><p className="text-xs text-primary-foreground/60">Prorated salary</p><p className="font-mono text-lg font-semibold mt-1">{cad(prorated)}</p></div>
-        <div className="bg-primary p-4"><p className="text-xs text-primary-foreground/60">Est. subsidy offset</p><p className="font-mono text-lg font-semibold mt-1 text-emerald-300" data-testid="text-est-subsidy">{cad(subsidy)}</p></div>
+      <div className="mt-7 grid grid-cols-2 gap-3">
+        <div className="rounded-lg bg-muted p-4"><p className="text-sm text-muted-foreground">Prorated salary</p><p className="text-lg font-semibold mt-1">{cad(prorated)}</p></div>
+        <div className="rounded-lg bg-muted p-4"><p className="text-sm text-muted-foreground">Potential offset</p><p className="text-lg font-semibold mt-1 text-emerald-700" data-testid="text-est-subsidy">{cad(subsidy)}</p></div>
       </div>
       <div className="mt-px rounded-lg bg-card text-card-foreground p-5">
         <p className="text-xs text-muted-foreground">Estimated net monthly startup cost</p>
@@ -175,8 +175,8 @@ function Estimator() {
         <div className="mt-3 h-2 rounded-full bg-muted overflow-hidden"><div className="h-full bg-emerald-600 origin-left transition-transform duration-300" style={{ transform: `scaleX(${pct})` }} /></div>
         <p className="mt-1.5 text-xs text-muted-foreground">{Math.round(pct * 100)}% of prorated salary potentially offset</p>
       </div>
-      <div className="mt-5 text-xs text-primary-foreground/60 space-y-1.5">
-        <p className="font-medium text-primary-foreground/80">Assumptions</p>
+      <div className="mt-5 text-sm text-muted-foreground space-y-2">
+        <p className="font-medium text-foreground">How this estimate works</p>
         <p>Subsidy = min($30,000, 50% of prorated salary). Net monthly = (prorated salary − subsidy) ÷ months. Excludes benefits and payroll costs.</p>
         <p>Illustrative estimate of potential eligibility for innovative SMEs under 500 staff. Not a guarantee of funding; NRC IRAP determines eligibility and amounts.</p>
       </div>

@@ -28,24 +28,24 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [loc]);
   return (
     <div className="min-h-[100dvh] flex flex-col">
-      <div className="bg-primary text-primary-foreground/80 text-xs">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-1.5 flex items-center gap-2">
-          <Info className="h-3.5 w-3.5 shrink-0" />
-          <span data-testid="text-demo-disclosure">Shared public demo. All people, companies and figures are sample data. Do not enter real personal information.</span>
+      <div className="bg-muted text-muted-foreground text-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-2 flex items-start gap-2">
+          <Info className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+          <span data-testid="text-demo-disclosure">Shared demo with sample information. Please don’t enter personal details.</span>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b bg-card/90 backdrop-blur">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0" data-testid="link-home">
+      <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 min-h-16 py-2 flex items-center gap-4">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 rounded-md" data-testid="link-home">
             <Mark />
             <div className="leading-none hidden sm:block">
-              <p className="font-display font-extrabold text-[17px]">NorthBridge</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-0.5">Placements</p>
+              <p className="font-display font-bold text-[17px]">NorthBridge</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Placements</p>
             </div>
           </Link>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden lg:block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Demo role</span>
-            <nav aria-label="Demo Role Switcher" className="flex rounded-lg border bg-muted p-1" data-testid="nav-role-switcher">
+            <span className="hidden lg:block text-sm text-muted-foreground">View as</span>
+            <nav aria-label="Demo Role Switcher" className="flex rounded-xl border bg-muted/70 p-1" data-testid="nav-role-switcher">
               {VIEWS.map((v) => {
                 const active = v.href === '/' ? loc === '/' : loc.startsWith(v.href);
                 const Icon = v.icon;
@@ -57,12 +57,12 @@ export function Shell({ children }: { children: ReactNode }) {
                         aria-label={v.full}
                         aria-current={active ? 'page' : undefined}
                         data-testid={`link-view-${v.short.toLowerCase()}`}
-                        className={`flex items-center gap-1.5 rounded-md px-2.5 sm:px-3.5 py-1.5 text-sm font-medium transition-all ${
-                          active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-card'
+                        className={`flex min-h-11 items-center gap-2 rounded-lg px-3 sm:px-4 py-2 text-sm font-medium transition-colors ${
+                          active ? 'bg-card text-foreground shadow-sm border border-border/70' : 'text-muted-foreground hover:text-foreground hover:bg-card/80'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
-                        <span className="hidden sm:inline">{v.short}</span>
+                        <span>{v.short}</span>
                       </Link>
                     </TooltipTrigger>
                     <TooltipContent>{v.full}</TooltipContent>
@@ -77,11 +77,11 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="border-t bg-card">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 grid gap-6 md:grid-cols-[1fr_2fr] text-sm">
           <div>
-            <p className="font-display font-bold">NorthBridge Placements</p>
+            <p className="font-display font-semibold">NorthBridge Placements</p>
             <p className="text-muted-foreground mt-1">Paid, mentored first jobs for Canadian STEM grads without co-op.</p>
           </div>
           <div className="text-muted-foreground space-y-2" data-testid="text-citations">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em]">Sources referenced in the brief (pending verification)</p>
+            <p className="font-medium text-foreground">About the figures</p>
             <p>
               Statistics Canada, Labour Force Survey (Oct 2026) and STEM graduate retention study (July 2025); University of Waterloo
               Co-operative Education (95.9% figure as supplied); University of Toronto Professional Experience Year (PEY); NRC IRAP Youth
