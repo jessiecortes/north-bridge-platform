@@ -48,30 +48,26 @@ export default function GraduatePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-primary text-primary-foreground navy-grid">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-14 pb-12 md:pt-20 md:pb-16 relative">
-          <div className="rise flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-primary-foreground/60">
-            <span className="h-2 w-2 rounded-full bg-accent" /> For Canadian STEM grads who never got a co-op
+      <section className="relative overflow-hidden border-b bg-card">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 pb-10 md:pt-16 md:pb-12 relative">
+          <div className="rise flex items-center gap-2 text-sm font-medium text-primary">
+            For Canadian STEM grads who never got a co-op
           </div>
-          <h1 className="rise font-display font-extrabold text-4xl sm:text-5xl md:text-6xl leading-[1.02] mt-5 max-w-4xl" style={{ animationDelay: '60ms' }}>
-            Your First Career Job in Canada <span className="text-primary-foreground/50">—</span> Mentored, Paid, and{' '}
-            <span className="relative whitespace-nowrap">
-              Built to Last.
-              <span className="absolute left-0 right-0 -bottom-1 h-1.5 bg-accent rounded-full" />
-            </span>
+          <h1 className="rise font-display font-semibold text-4xl sm:text-5xl md:text-6xl leading-[1.08] mt-4 max-w-4xl" style={{ animationDelay: '60ms' }}>
+            Your first career job in Canada. <span className="text-primary">Mentored, paid, and built to last.</span>
           </h1>
-          <p className="rise mt-6 max-w-xl text-primary-foreground/70 text-lg" style={{ animationDelay: '120ms' }}>
+          <p className="rise mt-5 max-w-2xl text-muted-foreground text-lg" style={{ animationDelay: '120ms' }}>
             Paid 8 to 12 month placements with vetted Canadian startups. Every listing has to clear three guardrails before you ever see it.
           </p>
-          <div className="mt-10 grid gap-px md:grid-cols-3 rounded-xl overflow-hidden border border-primary-foreground/10 bg-primary-foreground/10">
+          <div className="mt-8 grid gap-3 md:grid-cols-3">
             {GUARDRAILS.map((g, i) => (
-              <div key={g.n} className="rise bg-primary p-5 md:p-6" style={{ animationDelay: `${180 + i * 70}ms` }} data-testid={`card-guardrail-${g.n}`}>
+              <div key={g.n} className="rise rounded-xl border bg-background p-4 md:p-5" style={{ animationDelay: `${120 + i * 50}ms` }} data-testid={`card-guardrail-${g.n}`}>
                 <div className="flex items-center justify-between">
-                  <g.icon className="h-5 w-5 text-accent" />
-                  <span className="font-mono text-xs text-primary-foreground/40">Guardrail {g.n}</span>
+                  <g.icon className="h-5 w-5 text-primary" />
+                  <span className="text-xs text-muted-foreground">{g.n} of 3</span>
                 </div>
                 <p className="mt-4 font-semibold">{g.title}</p>
-                <p className="mt-1 text-sm text-primary-foreground/60">{g.body}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{g.body}</p>
               </div>
             ))}
           </div>

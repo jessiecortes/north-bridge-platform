@@ -29,9 +29,9 @@ export default function ImpactPage() {
       ) : (
         <>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl bg-primary text-primary-foreground p-5 navy-grid" data-testid="kpi-cohort">
-              <p className="text-xs text-primary-foreground/60">Target cohort</p>
-              <p className="font-display text-xl font-bold mt-3 leading-tight">Non-Co-op Canadian STEM Graduates</p>
+            <div className="rounded-xl border bg-card p-5" data-testid="kpi-cohort">
+              <p className="text-sm text-muted-foreground">Target cohort</p>
+              <p className="font-display text-xl font-semibold mt-3 leading-tight">Non-Co-op Canadian STEM Graduates</p>
             </div>
             <div className="rounded-xl border bg-card p-5" data-testid="kpi-conversion">
               <div className="flex justify-between items-start gap-2"><p className="text-xs text-muted-foreground">Pilot conversion-to-permanent</p><Tag tone="amber">Target</Tag></div>
