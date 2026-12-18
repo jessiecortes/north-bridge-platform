@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ARNLfybToxZYDBkneQgwS"
+uri = "file://generated-artifacts/northbridge-project.zip"
+type = "unspecified"
+title = "NorthBridge Placements project ZIP"
+description = "Project source and configuration in a ZIP archive. Dependencies, generated build output, and Git history are excluded; install with pnpm install after extracting."
+logical_id = "4fcb481a-ce19-4850-bfd6-86eb365b0244"
+content_hash = "sha256:09d4d44d15dd9ae734d9cd7f8b0ce9493a4df083588061b49aad9bd261d0eafc"
+size = 268085
+mtime_ms = 1797634442184
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:b6a7b2d7-a92b-42b7-9ef7-b1f3a198fe57/4fcb481a-ce19-4850-bfd6-86eb365b0244/b30d3388-d37e-46be-bdae-907a5e216d4d"
+storage_version_token = "1797634450566320"
+content_type = "application/octet-stream"
