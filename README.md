@@ -8,6 +8,8 @@ The application provides three views:
 - **Employer portal** — publish placements, estimate co-funding, and record hiring decisions.
 - **Impact dashboard** — compare cohort baselines and illustrative evaluation metrics.
 
+**Standalone development:** Run the React frontend and Express API from a Git clone with Node.js, pnpm and PostgreSQL. Replit is not required.
+
 ## Technology stack
 
 - pnpm workspaces
@@ -28,7 +30,7 @@ The application provides three views:
 - pnpm 10.32.1: install it with `npm install -g pnpm@10.32.1`
 - Git
 
-The project is a normal pnpm workspace and runs independently on Windows, macOS, or Linux. No hosted IDE account is required.
+The project is a normal pnpm workspace configured for Windows, macOS and Linux. No hosted IDE account is required. GitHub repository access is required to clone a private repository.
 
 ## Quick start
 
@@ -40,7 +42,7 @@ cd north-bridge-platform
 pnpm install --frozen-lockfile
 ```
 
-Copy `.env.example` to `.env` using your editor or file manager. The example credentials are for a local disposable database only. To start that database and initialize its schema:
+Copy [`.env.example`](.env.example) to `.env` using your editor or file manager. The example credentials are for a local disposable database only. To start that database and initialize its schema:
 
 ```sh
 docker compose up -d --wait
@@ -51,6 +53,17 @@ pnpm dev
 If you use an existing development PostgreSQL server, set `DATABASE_URL` in `.env` and skip Docker. Never point `db:push` at production or a shared database without reviewing schema changes.
 
 Open http://localhost:5173. The web app proxies `/api` to the API on http://localhost:5000; the API seeds demo fixtures when tables are empty. Edit the React or API source to see changes during development. Keep `.env` private.
+
+## Local services and configuration
+
+| Service | Default local address |
+| --- | --- |
+| Web app | http://localhost:5173 |
+| API | http://localhost:5000/api/healthz |
+| PostgreSQL | 127.0.0.1:5432 |
+| Optional design sandbox | http://localhost:5174 |
+
+Set `DATABASE_URL` in the root `.env` to your development database. `WEB_PORT`, `API_PORT`, `API_HOST`, `BASE_PATH` and `MOCKUP_PORT` can be adjusted in the same file. The web app proxies same-origin `/api` requests to Express; no Replit service credentials are needed.
 
 ## Development commands
 
@@ -66,6 +79,21 @@ Open http://localhost:5173. The web app proxies `/api` to the API on http://loca
 | `pnpm dev:mockups` | Open the optional design sandbox on port 5174 |
 | `pnpm codegen` | Regenerate clients and schemas from OpenAPI |
 | `pnpm db:push` | Apply schema to the local development database |
+
+## Build and preview
+
+```sh
+pnpm build
+pnpm start:api
+```
+
+Keep the database and API running. In a separate terminal from the repository root:
+
+```sh
+pnpm preview
+```
+
+Open http://localhost:5173. Visit http://localhost:5000/api/healthz to check the API.
 
 The web build is `artifacts/northbridge/dist/public/`; the API build is `artifacts/api-server/dist/index.mjs`. To deploy elsewhere, supply a PostgreSQL URL, run the API, set the API bind host as required, serve the web bundle with SPA fallback, and route same-origin `/api/*` requests to the API. This demo has no authentication; use only fictional data and restrict public access until appropriate controls are implemented.
 
@@ -129,3 +157,19 @@ pnpm db:push
 ```
 
 The API seed routine only fills empty domain tables. It does not run schema DDL at application startup.
+
+To stop the local database without removing saved development data, run `docker compose down`.
+
+## Troubleshooting
+
+- If the frontend cannot load placements, check that the API and PostgreSQL are running, `DATABASE_URL` points to the correct development database, and `pnpm db:push` has been run.
+- If a port is occupied, adjust the corresponding port in `.env` or stop the other process. When changing the database port, also update its mapping in `compose.yaml` and the connection URL.
+- If installation fails, verify Node.js 24 and pnpm 10.32.1 and rerun `pnpm install --frozen-lockfile`.
+
+## Verification and contributions
+
+The portability cleanup passed a local Linux frozen-lockfile install, full TypeScript checks and build, database schema initialization, and HTTP smoke checks of the development server, built API and web proxy. Four seeded demo placements were returned from the isolated test database; this is fixture data, not a measured placement outcome.
+
+The [CI workflow](.github/workflows/ci.yml) runs install/build checks on Linux, Windows and macOS, and a separate Linux smoke check using PostgreSQL 16. See [Actions](https://github.com/jessiecortes/north-bridge-platform/actions) for current results.
+
+For contributions, create a branch, make changes in the relevant workspace, run `pnpm build`, and open a pull request describing the change and test results. Regenerate API clients with `pnpm codegen` when changing the OpenAPI contract. Use only fictional demonstration data.
