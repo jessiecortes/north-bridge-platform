@@ -1,81 +1,38 @@
-import path from 'path';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import path from "node:path";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig, loadEnv } from "vite";
 
-import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 
-const rawPort = process.env.PORT;
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, workspaceRoot, "");
+  const port = Number(process.env.WEB_PORT ?? env.WEB_PORT ?? "5173");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("Invalid WEB_PORT: expected a port between 1 and 65535");
+  }
 
-if (!rawPort) {
-  throw new Error(
-    'PORT environment variable is required but was not provided.',
-  );
-}
+  const apiPort = Number(process.env.API_PORT ?? env.API_PORT ?? "5000");
+  const apiTarget = process.env.API_TARGET ?? env.API_TARGET ?? `http://127.0.0.1:${apiPort}`;
+  const proxy = { "/api": { target: apiTarget, changeOrigin: true } };
 
-const port = Number(rawPort);
-
-if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
-
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    'BASE_PATH environment variable is required but was not provided.',
-  );
-}
-
-export default defineConfig({
-  base: basePath,
-  plugins: [
-    react(),
-    tailwindcss(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== 'production' &&
-    process.env.REPL_ID !== undefined
-      ? [
-          await import('@replit/vite-plugin-cartographer').then((m) =>
-            m.cartographer({
-              root: path.resolve(import.meta.dirname, '..'),
-            }),
-          ),
-          await import('@replit/vite-plugin-dev-banner').then((m) =>
-            m.devBanner(),
-          ),
-        ]
-      : []),
-  ],
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, 'src'),
-      '@assets': path.resolve(
-        import.meta.dirname,
-        '..',
-        '..',
-        'attached_assets',
-      ),
+  return {
+    base: process.env.BASE_PATH ?? env.BASE_PATH ?? "/",
+    envDir: workspaceRoot,
+    plugins: [react(), tailwindcss()],
+    resolve: {
+      alias: {
+        "@": path.resolve(import.meta.dirname, "src"),
+        "@assets": path.resolve(workspaceRoot, "attached_assets"),
+      },
+      dedupe: ["react", "react-dom"],
     },
-    dedupe: ['react', 'react-dom'],
-  },
-  root: path.resolve(import.meta.dirname),
-  build: {
-    outDir: path.resolve(import.meta.dirname, 'dist/public'),
-    emptyOutDir: true,
-  },
-  server: {
-    port,
-    strictPort: true,
-    host: '0.0.0.0',
-    allowedHosts: true,
-    fs: {
-      strict: true,
+    root: import.meta.dirname,
+    build: {
+      outDir: path.resolve(import.meta.dirname, "dist/public"),
+      emptyOutDir: true,
     },
-  },
-  preview: {
-    port,
-    host: '0.0.0.0',
-    allowedHosts: true,
-  },
+    server: { host: "127.0.0.1", port, strictPort: true, proxy },
+    preview: { host: "127.0.0.1", port, strictPort: true, proxy },
+  };
 });

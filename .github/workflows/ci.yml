@@ -1,0 +1,64 @@
+name: Build and typecheck
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@10.32.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  demo-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: local_dev_password
+          POSTGRES_DB: northbridge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d northbridge"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://app:local_dev_password@127.0.0.1:5432/northbridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@10.32.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:push
+      - run: pnpm build
+      - name: Check seeded API and web proxy
+        run: |
+          pnpm start:api > /tmp/northbridge-api.log 2>&1 &
+          api_pid=$!
+          pnpm preview > /tmp/northbridge-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true; cat /tmp/northbridge-api.log /tmp/northbridge-web.log' EXIT
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:5000/api/healthz
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:5173/
+          curl -fsS http://127.0.0.1:5173/api/placements | node -e 'const fs=require("node:fs"); const data=JSON.parse(fs.readFileSync(0,"utf8")); if(!Array.isArray(data)||data.length===0) process.exit(1)'
+          curl -fsS http://127.0.0.1:5173/impact

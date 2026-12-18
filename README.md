@@ -22,71 +22,52 @@ The application provides three views:
 - TypeScript 5.9
 - esbuild
 
-## Prerequisites
+## Local prerequisites
 
-- Node.js 24
-- pnpm
-- PostgreSQL
+- Node.js 24 (see `.nvmrc` / `.node-version`)
+- pnpm 10.32.1: install it with `npm install -g pnpm@10.32.1`
+- Git
 
-## Environment
+The project is a normal pnpm workspace and runs independently on Windows, macOS, or Linux. No hosted IDE account is required.
 
-Create or configure the following environment variable:
+## Quick start
 
-```bash
-DATABASE_URL=postgresql://<user>:<password>@<host>:<port>/<database>
+You also need PostgreSQL 16 (Docker Desktop / Docker Compose is the easiest local option), or an existing development database.
+
+```sh
+git clone https://github.com/jessiecortes/north-bridge-platform.git
+cd north-bridge-platform
+pnpm install --frozen-lockfile
 ```
 
-PostgreSQL is required by the API and database workspace. Seed data is inserted only when a domain table is empty; it does not overwrite presenter-entered data.
+Copy `.env.example` to `.env` using your editor or file manager. The example credentials are for a local disposable database only. To start that database and initialize its schema:
 
-## Installation
-
-```bash
-pnpm install
+```sh
+docker compose up -d --wait
+pnpm db:push
+pnpm dev
 ```
 
-The workspace is configured to require pnpm rather than npm or Yarn.
+If you use an existing development PostgreSQL server, set `DATABASE_URL` in `.env` and skip Docker. Never point `db:push` at production or a shared database without reviewing schema changes.
 
-## Running locally
-
-Start the API server:
-
-```bash
-pnpm --filter @workspace/api-server run dev
-```
-
-Start the NorthBridge web application in another terminal:
-
-```bash
-pnpm --filter @workspace/northbridge run dev
-```
-
-The API listens on port 5000. The Vite development server serves the frontend and proxies API requests to the API server.
+Open http://localhost:5173. The web app proxies `/api` to the API on http://localhost:5000; the API seeds demo fixtures when tables are empty. Edit the React or API source to see changes during development. Keep `.env` private.
 
 ## Development commands
 
-Run type checking across the workspace:
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Start the web app and API together |
+| `pnpm dev:web` / `pnpm dev:api` | Run each service separately |
+| `pnpm typecheck` | Check TypeScript across workspaces |
+| `pnpm build` | Type-check and build every workspace |
+| `pnpm build:web` | Build only the web app |
+| `pnpm start:api` | Run the built API |
+| `pnpm preview` | Preview the built web app (API must be running) |
+| `pnpm dev:mockups` | Open the optional design sandbox on port 5174 |
+| `pnpm codegen` | Regenerate clients and schemas from OpenAPI |
+| `pnpm db:push` | Apply schema to the local development database |
 
-```bash
-pnpm run typecheck
-```
-
-Run the workspace build:
-
-```bash
-pnpm run build
-```
-
-Regenerate API hooks and Zod types after changing the OpenAPI specification:
-
-```bash
-pnpm --filter @workspace/api-spec run codegen
-```
-
-Push database schema changes to the development database:
-
-```bash
-pnpm --filter @workspace/db run push
-```
+The web build is `artifacts/northbridge/dist/public/`; the API build is `artifacts/api-server/dist/index.mjs`. To deploy elsewhere, supply a PostgreSQL URL, run the API, set the API bind host as required, serve the web bundle with SPA fallback, and route same-origin `/api/*` requests to the API. This demo has no authentication; use only fictional data and restrict public access until appropriate controls are implemented.
 
 ## Project structure
 
@@ -119,6 +100,10 @@ Key source locations:
 | `/employer` | Employer placement and hiring tools |
 | `/impact` | Program impact and evaluation dashboard |
 
+## Design considerations
+
+Keep the graduate and employer interfaces accessible to different age groups: familiar system typography, restrained blue accents, generous space, high contrast and clear language. Preserve the mandatory placement guardrails: named mentor, defined project, and minimum compensation.
+
 ## Demo behavior
 
 This is a public, shared presentation demo rather than a multi-tenant recruiting service:
@@ -140,7 +125,7 @@ Hiring decisions are due by month 10 or before placement end for placements shor
 Database setup is managed through Drizzle. Existing development tables can be updated with:
 
 ```bash
-pnpm --filter @workspace/db run push
+pnpm db:push
 ```
 
 The API seed routine only fills empty domain tables. It does not run schema DDL at application startup.
